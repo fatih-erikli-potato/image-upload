@@ -5,7 +5,7 @@ const DPI = 2;
 type XY = {
   x: number;
   y: number;
-}
+};
 function App() {
   const [imageUrl, setImageUrl] = useState();
   const [canvasDim, setCanvasDim] = useState({
@@ -13,7 +13,7 @@ function App() {
     height: 512,
   });
   const [zoom, setZoom] = useState(1);
-  const [move, setMove] = useState<XY>({"x": 0, "y": 0});
+  const [move, setMove] = useState<XY>({ x: 0, y: 0 });
   const [moveWhenDragStart, setMoveWhenDragStart] = useState<XY>();
   const [cursorWhenDragStart, setCursorWhenDragStart] = useState<XY>();
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -40,7 +40,7 @@ function App() {
       const cx = canvasRef.current!.width / 2;
       const cy = canvasRef.current!.height / 2;
       context.save();
-      context.translate(cx + move.x, cy+move.y);
+      context.translate(cx + move.x, cy + move.y);
       context.scale(zoom, zoom);
       context.translate(-cx, -cy);
       context.drawImage(
@@ -62,26 +62,30 @@ function App() {
       <div>
         Zoom
         <input
-        type={"range"}
-        value={zoom}
-        min="1"
-        step={"0.5"}
-        max="10"
-        onChange={(event) => {
-          setZoom(event.target.valueAsNumber);
-        }}
-      />
+          type={"range"}
+          value={zoom}
+          min="1"
+          step={"0.5"}
+          max="10"
+          onChange={(event) => {
+            setZoom(event.target.valueAsNumber);
+          }}
+        />
       </div>
       <canvas
         onMouseDown={(event) => {
           setMoveWhenDragStart(move);
-          setCursorWhenDragStart({x: event.clientX, y: event.clientY});
+          setCursorWhenDragStart({ x: event.clientX, y: event.clientY });
         }}
         onMouseMove={(event) => {
           if (moveWhenDragStart) {
             setMove({
-              "x": moveWhenDragStart.x + (event.clientX - cursorWhenDragStart!.x) * DPI,
-              "y": moveWhenDragStart.y + (event.clientY - cursorWhenDragStart!.y) * DPI,
+              x:
+                moveWhenDragStart.x +
+                (event.clientX - cursorWhenDragStart!.x) * DPI,
+              y:
+                moveWhenDragStart.y +
+                (event.clientY - cursorWhenDragStart!.y) * DPI,
             });
           }
         }}
