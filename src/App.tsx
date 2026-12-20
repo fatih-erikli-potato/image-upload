@@ -30,25 +30,27 @@ function div(xy1: XY, m: number) {
     y: xy1.y / m,
   };
 }
-function overwriteCanvas(
-  imageUrl: string,
-  manipulate: (
-    context: CanvasRenderingContext2D,
-    image: HTMLImageElement,
-  ) => void,
-  onSuccess: (dataurl: string) => void,
-) {
-  const image = new Image();
-  image.addEventListener("load", () => {
-    const canvas = document.createElement("canvas");
-    canvas.setAttribute("width", `${image.width}px`);
-    canvas.setAttribute("height", `${image.height}px`);
-    const context = canvas.getContext("2d")!;
-    manipulate(context, image);
-    const dataUrl = canvas.toDataURL();
-    onSuccess(dataUrl);
-  });
-  image.src = imageUrl!;
+function overwriteCanvasPromise(imageUrl: string) {
+  return new Promise((resolve) => {
+    const image = new Image();
+    image.addEventListener("load", () => {
+      const canvas = document.createElement("canvas");
+      canvas.setAttribute("width", `${image.width}px`);
+      canvas.setAttribute("height", `${image.height}px`);
+      const context = canvas.getContext("2d")!;
+      resolve({context, image})
+      
+    });
+    image.src = imageUrl!;
+  }).then(() => {
+    console.log("1")
+  })
+}
+function createCanvasElement(width: number, height: number) {
+  const canvas = document.createElement("canvas");
+  canvas.setAttribute("width", `${width}px`);
+  canvas.setAttribute("height", `${height}px`);
+  return canvas
 }
 function App() {
   const [imageUrl, setImageUrl] = useState<string>();
@@ -111,32 +113,32 @@ function App() {
     image.src = imageUrl;
   }, [imageUrl, zoom, move, rotate]);
   function flipHorizontally() {
-    overwriteCanvas(
-      imageUrl!,
-      (context, image) => {
-        context.save();
-        context.scale(-1, 1);
-        context.drawImage(image, 0, 0, image.width * -1, image.height);
-        context.restore();
-      },
-      (imageUrlNew) => {
-        setImageUrl(imageUrlNew);
-      },
-    );
+    const image = new Image();
+    image.addEventListener("load", () => {
+      const canvas = createCanvasElement(image.width, image.height);
+      const context = canvas.getContext("2d")!;
+      context.save();
+      context.scale(-1, 1);
+      context.drawImage(image, 0, 0, image.width * -1, image.height);
+      context.restore();
+      const dataUrl = canvas.toDataURL();
+      setImageUrl(dataUrl)
+    });
+    image.src = imageUrl!;
   }
   function flipVertically() {
-    overwriteCanvas(
-      imageUrl!,
-      (context, image) => {
-        context.save();
-        context.scale(1, -1);
-        context.drawImage(image, 0, 0, image.width, image.height * -1);
-        context.restore();
-      },
-      (imageUrlNew) => {
-        setImageUrl(imageUrlNew);
-      },
-    );
+    const image = new Image();
+    image.addEventListener("load", () => {
+      const canvas = createCanvasElement(image.width, image.height);
+      const context = canvas.getContext("2d")!;
+      context.save();
+      context.scale(1, -1);
+      context.drawImage(image, 0, 0, image.width, image.height * -1);
+      context.restore();
+      const dataUrl = canvas.toDataURL();
+      setImageUrl(dataUrl)
+    });
+    image.src = imageUrl!;
   }
   return (
     <div className={"image-upload"}>
