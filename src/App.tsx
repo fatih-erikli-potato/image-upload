@@ -36,20 +36,19 @@ function overwriteCanvas(
     context: CanvasRenderingContext2D,
     image: HTMLImageElement,
   ) => void,
-): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const image = new Image();
-    image.addEventListener("load", () => {
-      const canvas = document.createElement("canvas");
-      canvas.setAttribute("width", `${image.width}px`);
-      canvas.setAttribute("height", `${image.height}px`);
-      const context = canvas.getContext("2d")!;
-      manipulate(context, image);
-      const dataUrl = canvas.toDataURL();
-      resolve(dataUrl);
-    });
-    image.src = imageUrl!;
+  onSuccess: (dataurl: string) => void,
+) {
+  const image = new Image();
+  image.addEventListener("load", () => {
+    const canvas = document.createElement("canvas");
+    canvas.setAttribute("width", `${image.width}px`);
+    canvas.setAttribute("height", `${image.height}px`);
+    const context = canvas.getContext("2d")!;
+    manipulate(context, image);
+    const dataUrl = canvas.toDataURL();
+    onSuccess(dataUrl);
   });
+  image.src = imageUrl!;
 }
 function App() {
   const [imageUrl, setImageUrl] = useState<string>();
@@ -112,24 +111,32 @@ function App() {
     image.src = imageUrl;
   }, [imageUrl, zoom, move, rotate]);
   function flipHorizontally() {
-    overwriteCanvas(imageUrl!, (context, image) => {
-      context.save();
-      context.scale(-1, 1);
-      context.drawImage(image, 0, 0, image.width * -1, image.height);
-      context.restore();
-    }).then((imageUrlNew) => {
-      setImageUrl(imageUrlNew);
-    });
+    overwriteCanvas(
+      imageUrl!,
+      (context, image) => {
+        context.save();
+        context.scale(-1, 1);
+        context.drawImage(image, 0, 0, image.width * -1, image.height);
+        context.restore();
+      },
+      (imageUrlNew) => {
+        setImageUrl(imageUrlNew);
+      },
+    );
   }
   function flipVertically() {
-    overwriteCanvas(imageUrl!, (context, image) => {
-      context.save();
-      context.scale(1, -1);
-      context.drawImage(image, 0, 0, image.width, image.height * -1);
-      context.restore();
-    }).then((imageUrlNew) => {
-      setImageUrl(imageUrlNew);
-    });
+    overwriteCanvas(
+      imageUrl!,
+      (context, image) => {
+        context.save();
+        context.scale(1, -1);
+        context.drawImage(image, 0, 0, image.width, image.height * -1);
+        context.restore();
+      },
+      (imageUrlNew) => {
+        setImageUrl(imageUrlNew);
+      },
+    );
   }
   return (
     <div className={"image-upload"}>
@@ -168,8 +175,7 @@ function App() {
           }}
         >
           Flip horizontally
-        </button>
-        {" "}
+        </button>{" "}
         <button
           onClick={(event) => {
             event.preventDefault();
