@@ -39,18 +39,29 @@ function App() {
       const context = canvasRef.current!.getContext("2d")!;
       const cx = canvasRef.current!.width / 2;
       const cy = canvasRef.current!.height / 2;
-      context.save();
-      context.translate(cx + move.x, cy + move.y);
-      context.scale(zoom, zoom);
-      context.translate(-cx, -cy);
+      let x1 = 0;
+      let y1 = 0;
+      let x2 = x1 + canvasDim.width * DPI;
+      let y2 = y1 + canvasDim.height * DPI;
+      x1 -= cx;
+      y1 -= cy;
+      x2 -= cx;
+      y2 -= cy;
+      x1 *= zoom;
+      y1 *= zoom;
+      x2 *= zoom;
+      y2 *= zoom;
+      x1 += cx;
+      y1 += cy;
+      x2 += cx;
+      y2 += cy;
       context.drawImage(
         image,
-        0,
-        0,
-        canvasDim.width * DPI,
-        canvasDim.height * DPI,
+        x1 + move.x,
+        y1 + move.y,
+        x2 - x1,
+        y2 - y1,
       );
-      context.restore();
       setCanvasDim(canvasDim);
     });
     image.src = imageUrl;
