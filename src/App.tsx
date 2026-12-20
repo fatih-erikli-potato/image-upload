@@ -6,6 +6,24 @@ type XY = {
   x: number;
   y: number;
 };
+function add(xy1: XY, xy2: XY) {
+  return {
+    "x": xy1.x + xy2.x,
+    "y": xy1.y + xy2.y
+  }
+}
+function sub(xy1: XY, xy2: XY) {
+  return {
+    "x": xy1.x - xy2.x,
+    "y": xy1.y - xy2.y
+  }
+}
+function mul(xy1: XY, m: number) {
+  return {
+    "x": xy1.x * m,
+    "y": xy1.y * m
+  }
+}
 function App() {
   const [imageUrl, setImageUrl] = useState();
   const [canvasDim, setCanvasDim] = useState({
@@ -37,31 +55,25 @@ function App() {
         height: (image.height * MAX_W) / image.width,
       };
       const context = canvasRef.current!.getContext("2d")!;
-      const cx = canvasRef.current!.width / 2;
-      const cy = canvasRef.current!.height / 2;
-      let x1 = 0;
-      let y1 = 0;
-      let x2 = x1 + canvasDim.width * DPI;
-      let y2 = y1 + canvasDim.height * DPI;
-      x1 -= cx;
-      y1 -= cy;
-      x2 -= cx;
-      y2 -= cy;
-      x1 *= zoom;
-      y1 *= zoom;
-      x2 *= zoom;
-      y2 *= zoom;
-      x1 += cx;
-      y1 += cy;
-      x2 += cx;
-      y2 += cy;
-      context.drawImage(
-        image,
-        x1 + move.x,
-        y1 + move.y,
-        x2 - x1,
-        y2 - y1,
-      );
+      let p1 = {"x": 0, "y": 0};
+      let p2 = {
+        "x": p1.x + canvasDim.width * DPI,
+        "y": p1.y + canvasDim.height * DPI
+      };
+      const c = {
+        "x": canvasRef.current!.width / 2,
+        "y": canvasRef.current!.height / 2
+      }
+      p1 = sub(p1, c);
+      p2 = sub(p2, c);
+      p1 = mul(p1, zoom);
+      p2 = mul(p2, zoom);
+      p1 = add(p1, move);
+      p2 = add(p2, move);
+      p1 = add(p1, c);
+      p2 = add(p2, c);
+      
+      context.drawImage(image, p1.x, p1.y, p2.x - p1.x, p2.y - p1.y);
       setCanvasDim(canvasDim);
     });
     image.src = imageUrl;
