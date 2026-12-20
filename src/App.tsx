@@ -30,8 +30,29 @@ function div(xy1: XY, m: number) {
     y: xy1.y / m,
   };
 }
+function overwriteCanvas(
+  imageUrl: string,
+  manipulate: (
+    context: CanvasRenderingContext2D,
+    image: HTMLImageElement,
+  ) => void,
+): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.addEventListener("load", () => {
+      const canvas = document.createElement("canvas");
+      canvas.setAttribute("width", `${image.width}px`);
+      canvas.setAttribute("height", `${image.height}px`);
+      const context = canvas.getContext("2d")!;
+      manipulate(context, image);
+      const dataUrl = canvas.toDataURL();
+      resolve(dataUrl);
+    });
+    image.src = imageUrl!;
+  });
+}
 function App() {
-  const [imageUrl, setImageUrl] = useState();
+  const [imageUrl, setImageUrl] = useState<string>();
   const [canvasDim, setCanvasDim] = useState({
     width: 512,
     height: 512,
@@ -71,14 +92,12 @@ function App() {
         x: canvasRef.current!.width / 2,
         y: canvasRef.current!.height / 2,
       };
-
       p1 = sub(p1, c);
       p2 = sub(p2, c);
       p1 = mul(p1, zoom);
       p2 = mul(p2, zoom);
       p1 = add(p1, c);
       p2 = add(p2, c);
-
       context.clearRect(0, 0, canvasDim.width * DPI, canvasDim.height * DPI);
       context.save();
       context.translate(move.x, move.y);
@@ -92,6 +111,26 @@ function App() {
     });
     image.src = imageUrl;
   }, [imageUrl, zoom, move, rotate]);
+  function flipHorizontally() {
+    overwriteCanvas(imageUrl!, (context, image) => {
+      context.save();
+      context.scale(-1, 1);
+      context.drawImage(image, 0, 0, image.width * -1, image.height);
+      context.restore();
+    }).then((imageUrlNew) => {
+      setImageUrl(imageUrlNew);
+    });
+  }
+  function flipVertically() {
+    overwriteCanvas(imageUrl!, (context, image) => {
+      context.save();
+      context.scale(1, -1);
+      context.drawImage(image, 0, 0, image.width, image.height * -1);
+      context.restore();
+    }).then((imageUrlNew) => {
+      setImageUrl(imageUrlNew);
+    });
+  }
   return (
     <div className={"image-upload"}>
       <title>Linked-in style image upload window</title>
@@ -120,6 +159,25 @@ function App() {
             setRotate(event.target.valueAsNumber);
           }}
         />
+      </div>
+      <div>
+        <button
+          onClick={(event) => {
+            event.preventDefault();
+            flipHorizontally();
+          }}
+        >
+          Flip horizontally
+        </button>
+        {" "}
+        <button
+          onClick={(event) => {
+            event.preventDefault();
+            flipVertically();
+          }}
+        >
+          Flip vertically
+        </button>
       </div>
       <canvas
         onMouseDown={(event) => {
