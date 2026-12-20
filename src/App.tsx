@@ -24,6 +24,12 @@ function mul(xy1: XY, m: number) {
     y: xy1.y * m,
   };
 }
+function div(xy1: XY, m: number) {
+  return {
+    x: xy1.x / m,
+    y: xy1.y / m,
+  };
+}
 function App() {
   const [imageUrl, setImageUrl] = useState();
   const [canvasDim, setCanvasDim] = useState({
@@ -31,6 +37,7 @@ function App() {
     height: 512,
   });
   const [zoom, setZoom] = useState(1);
+  const [rotate, setRotate] = useState(0);
   const [move, setMove] = useState<XY>({ x: 0, y: 0 });
   const [moveWhenDragStart, setMoveWhenDragStart] = useState<XY>();
   const [cursorWhenDragStart, setCursorWhenDragStart] = useState<XY>();
@@ -64,20 +71,27 @@ function App() {
         x: canvasRef.current!.width / 2,
         y: canvasRef.current!.height / 2,
       };
+
       p1 = sub(p1, c);
       p2 = sub(p2, c);
       p1 = mul(p1, zoom);
       p2 = mul(p2, zoom);
-      p1 = add(p1, move);
-      p2 = add(p2, move);
       p1 = add(p1, c);
       p2 = add(p2, c);
+
       context.clearRect(0, 0, canvasDim.width * DPI, canvasDim.height * DPI);
+      context.save();
+      context.translate(move.x, move.y);
+      context.translate(c.x, c.y);
+      const rad = (rotate * Math.PI) / 180;
+      context.rotate(rad);
+      context.translate(-c.x, -c.y);
       context.drawImage(image, p1.x, p1.y, p2.x - p1.x, p2.y - p1.y);
+      context.restore();
       setCanvasDim(canvasDim);
     });
     image.src = imageUrl;
-  }, [imageUrl, zoom, move]);
+  }, [imageUrl, zoom, move, rotate]);
   return (
     <div className={"image-upload"}>
       <title>Linked-in style image upload window</title>
@@ -92,6 +106,18 @@ function App() {
           max="10"
           onChange={(event) => {
             setZoom(event.target.valueAsNumber);
+          }}
+        />
+      </div>
+      <div>
+        Rotate
+        <input
+          type={"range"}
+          value={rotate}
+          min="-45"
+          max="45"
+          onChange={(event) => {
+            setRotate(event.target.valueAsNumber);
           }}
         />
       </div>
